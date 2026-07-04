@@ -1,0 +1,12 @@
+### Home
+GET http://localhost:8080/
+
+###
+
+### Get all contacts
+GET http://localhost:8080/contacts
+
+###
+
+### Get single contact
+GET http://localhost:8080/contacts/PUT_CONTACT_ID_HERE

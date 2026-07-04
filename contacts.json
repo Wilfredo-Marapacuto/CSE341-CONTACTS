@@ -1,0 +1,23 @@
+[
+  {
+    "firstName": "Wilfredo",
+    "lastName": "Marapacuto",
+    "email": "wilfredo@example.com",
+    "favoriteColor": "Blue",
+    "birthday": "1985-08-15"
+  },
+  {
+    "firstName": "Juan",
+    "lastName": "Perez",
+    "email": "juan@example.com",
+    "favoriteColor": "Green",
+    "birthday": "1992-03-21"
+  },
+  {
+    "firstName": "Maria",
+    "lastName": "Gonzalez",
+    "email": "maria@example.com",
+    "favoriteColor": "Purple",
+    "birthday": "1995-11-10"
+  }
+]
