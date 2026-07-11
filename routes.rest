@@ -9,4 +9,37 @@ GET http://localhost:8080/contacts
 ###
 
 ### Get single contact
-GET http://localhost:8080/contacts/PUT_CONTACT_ID_HERE
+GET http://localhost:8080/contacts/6a49938707ae6b73ea70f857
+
+###
+
+### Create contact
+POST http://localhost:8080/contacts
+Content-Type: application/json
+
+{
+  "firstName": "Carlos",
+  "lastName": "Rodriguez",
+  "email": "carlos.rodriguez@example.com",
+  "favoriteColor": "Red",
+  "birthday": "1990-06-15"
+}
+
+###
+
+### Update contact
+PUT http://localhost:8080/contacts/6a52c486e43e5d3fa5158445
+Content-Type: application/json
+
+{
+  "firstName": "Carlos",
+  "lastName": "Rodriguez",
+  "email": "carlos.updated@example.com",
+  "favoriteColor": "Orange",
+  "birthday": "1990-06-15"
+}
+
+###
+
+### Delete contact
+DELETE http://localhost:8080/contacts/6a52c486e43e5d3fa5158445
