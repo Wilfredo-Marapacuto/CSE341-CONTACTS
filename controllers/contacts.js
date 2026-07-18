@@ -1,117 +1,149 @@
-const mongodb = require("../db/connect");
-const { ObjectId } = require("mongodb");
+const mongoose = require("mongoose");
+const Contact = require("../models/contact");
 
 const getAll = async (req, res) => {
   try {
-    const result = await mongodb.getDb().collection("contacts").find();
-    const contacts = await result.toArray();
+    const contacts = await Contact.find();
 
     res.status(200).json(contacts);
   } catch (err) {
-    res.status(500).json({ message: err.message });
+    res.status(500).json({
+      message: "Error retrieving contacts.",
+      error: err.message,
+    });
   }
 };
 
 const getSingle = async (req, res) => {
   try {
-    const contactId = new ObjectId(req.params.id);
+    const { id } = req.params;
 
-    const contact = await mongodb
-      .getDb()
-      .collection("contacts")
-      .findOne({ _id: contactId });
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(400).json({
+        message: "Invalid contact ID.",
+      });
+    }
+
+    const contact = await Contact.findById(id);
 
     if (!contact) {
-      return res.status(404).json({ message: "Contact not found." });
+      return res.status(404).json({
+        message: "Contact not found.",
+      });
     }
 
     res.status(200).json(contact);
   } catch (err) {
-    res.status(400).json({ message: "Invalid contact ID." });
+    res.status(500).json({
+      message: "Error retrieving contact.",
+      error: err.message,
+    });
   }
 };
 
 const createContact = async (req, res) => {
   try {
-    const { firstName, lastName, email, favoriteColor, birthday } = req.body;
+    const contact = new Contact({
+      firstName: req.body.firstName,
+      lastName: req.body.lastName,
+      email: req.body.email,
+      favoriteColor: req.body.favoriteColor,
+      birthday: req.body.birthday,
+    });
 
-    if (!firstName || !lastName || !email || !favoriteColor || !birthday) {
+    const savedContact = await contact.save();
+
+    res.status(201).json({
+      id: savedContact._id,
+    });
+  } catch (err) {
+    if (err.name === "ValidationError") {
       return res.status(400).json({
-        message:
-          "All fields are required: firstName, lastName, email, favoriteColor, birthday.",
+        message: "Validation failed.",
+        errors: Object.values(err.errors).map((error) => error.message),
       });
     }
 
-    const contact = {
-      firstName,
-      lastName,
-      email,
-      favoriteColor,
-      birthday,
-    };
-
-    const result = await mongodb
-      .getDb()
-      .collection("contacts")
-      .insertOne(contact);
-
-    res.status(201).json({ id: result.insertedId });
-  } catch (err) {
-    res.status(500).json({ message: err.message });
+    res.status(500).json({
+      message: "Error creating contact.",
+      error: err.message,
+    });
   }
 };
 
 const updateContact = async (req, res) => {
   try {
-    const contactId = new ObjectId(req.params.id);
-    const { firstName, lastName, email, favoriteColor, birthday } = req.body;
+    const { id } = req.params;
 
-    if (!firstName || !lastName || !email || !favoriteColor || !birthday) {
+    if (!mongoose.Types.ObjectId.isValid(id)) {
       return res.status(400).json({
-        message:
-          "All fields are required: firstName, lastName, email, favoriteColor, birthday.",
+        message: "Invalid contact ID.",
       });
     }
 
-    const contact = {
-      firstName,
-      lastName,
-      email,
-      favoriteColor,
-      birthday,
-    };
+    const updatedContact = await Contact.findByIdAndUpdate(
+      id,
+      {
+        firstName: req.body.firstName,
+        lastName: req.body.lastName,
+        email: req.body.email,
+        favoriteColor: req.body.favoriteColor,
+        birthday: req.body.birthday,
+      },
+      {
+        new: true,
+        runValidators: true,
+      }
+    );
 
-    const result = await mongodb
-      .getDb()
-      .collection("contacts")
-      .replaceOne({ _id: contactId }, contact);
-
-    if (result.matchedCount === 0) {
-      return res.status(404).json({ message: "Contact not found." });
+    if (!updatedContact) {
+      return res.status(404).json({
+        message: "Contact not found.",
+      });
     }
 
     res.status(204).send();
   } catch (err) {
-    res.status(400).json({ message: "Invalid contact ID." });
+    if (err.name === "ValidationError") {
+      return res.status(400).json({
+        message: "Validation failed.",
+        errors: Object.values(err.errors).map((error) => error.message),
+      });
+    }
+
+    res.status(500).json({
+      message: "Error updating contact.",
+      error: err.message,
+    });
   }
 };
 
 const deleteContact = async (req, res) => {
   try {
-    const contactId = new ObjectId(req.params.id);
+    const { id } = req.params;
 
-    const result = await mongodb
-      .getDb()
-      .collection("contacts")
-      .deleteOne({ _id: contactId });
-
-    if (result.deletedCount === 0) {
-      return res.status(404).json({ message: "Contact not found." });
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(400).json({
+        message: "Invalid contact ID.",
+      });
     }
 
-    res.status(200).json({ message: "Contact deleted successfully." });
+    const deletedContact = await Contact.findByIdAndDelete(id);
+
+    if (!deletedContact) {
+      return res.status(404).json({
+        message: "Contact not found.",
+      });
+    }
+
+    res.status(200).json({
+      message: "Contact deleted successfully.",
+    });
   } catch (err) {
-    res.status(400).json({ message: "Invalid contact ID." });
+    res.status(500).json({
+      message: "Error deleting contact.",
+      error: err.message,
+    });
   }
 };
 

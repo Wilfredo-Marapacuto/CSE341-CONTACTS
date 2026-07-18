@@ -2,7 +2,7 @@ const express = require("express");
 const swaggerUi = require("swagger-ui-express");
 const swaggerDocument = require("./swagger.json");
 
-const mongodb = require("./db/connect");
+const db = require("./db/connect");
 const contactsRoutes = require("./routes/contacts");
 
 const app = express();
@@ -23,13 +23,12 @@ app.get("/", (req, res) => {
   res.send("Welcome to CSE341 Contacts API!");
 });
 
-mongodb
-  .initDb()
+db.initDb()
   .then(() => {
     app.listen(PORT, () => {
       console.log(`Connected to DB and listening on port ${PORT}`);
     });
   })
   .catch((err) => {
-    console.error(err);
+    console.error("Failed to connect to the database:", err.message);
   });

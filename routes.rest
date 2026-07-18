@@ -8,12 +8,17 @@ GET http://localhost:8080/contacts
 
 ###
 
-### Get single contact
+### Get single contact - valid ID
 GET http://localhost:8080/contacts/6a49938707ae6b73ea70f857
 
 ###
 
-### Create contact
+### Get single contact - invalid ID
+GET http://localhost:8080/contacts/123
+
+###
+
+### Create contact - valid data
 POST http://localhost:8080/contacts
 Content-Type: application/json
 
@@ -27,7 +32,32 @@ Content-Type: application/json
 
 ###
 
-### Update contact
+### Create contact - missing required fields
+POST http://localhost:8080/contacts
+Content-Type: application/json
+
+{
+  "firstName": "Carlos",
+  "email": "carlos@example.com"
+}
+
+###
+
+### Create contact - invalid email
+POST http://localhost:8080/contacts
+Content-Type: application/json
+
+{
+  "firstName": "Maria",
+  "lastName": "Lopez",
+  "email": "invalid-email",
+  "favoriteColor": "Blue",
+  "birthday": "1995-04-10"
+}
+
+###
+
+### Update contact - valid data
 PUT http://localhost:8080/contacts/6a52c486e43e5d3fa5158445
 Content-Type: application/json
 
@@ -41,5 +71,38 @@ Content-Type: application/json
 
 ###
 
-### Delete contact
+### Update contact - invalid email
+PUT http://localhost:8080/contacts/6a52c486e43e5d3fa5158445
+Content-Type: application/json
+
+{
+  "firstName": "Carlos",
+  "lastName": "Rodriguez",
+  "email": "wrong-email",
+  "favoriteColor": "Orange",
+  "birthday": "1990-06-15"
+}
+
+###
+
+### Update contact - invalid ID
+PUT http://localhost:8080/contacts/123
+Content-Type: application/json
+
+{
+  "firstName": "Carlos",
+  "lastName": "Rodriguez",
+  "email": "carlos@example.com",
+  "favoriteColor": "Orange",
+  "birthday": "1990-06-15"
+}
+
+###
+
+### Delete contact - valid ID
 DELETE http://localhost:8080/contacts/6a52c486e43e5d3fa5158445
+
+###
+
+### Delete contact - invalid ID
+DELETE http://localhost:8080/contacts/123

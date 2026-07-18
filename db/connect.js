@@ -1,28 +1,24 @@
 const dotenv = require("dotenv");
+const mongoose = require("mongoose");
+
 dotenv.config();
 
-const { MongoClient } = require("mongodb");
-
-let database;
-
 const initDb = async () => {
-  if (database) {
-    return database;
+  try {
+    await mongoose.connect(process.env.MONGODB_URI);
+    console.log("Connected to MongoDB using Mongoose");
+  } catch (error) {
+    console.error("Error connecting to MongoDB:", error.message);
+    throw error;
   }
-
-  const client = await MongoClient.connect(process.env.MONGODB_URI);
-
-  database = client.db();
-
-  return database;
 };
 
 const getDb = () => {
-  if (!database) {
+  if (mongoose.connection.readyState !== 1) {
     throw new Error("Database not initialized");
   }
 
-  return database;
+  return mongoose.connection;
 };
 
 module.exports = {
