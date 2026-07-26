@@ -2,14 +2,40 @@
   "swagger": "2.0",
   "info": {
     "title": "CSE341 Contacts API",
-    "description": "API documentation for the Contacts project",
-    "version": "1.0.0"
+    "description": "API documentation for the CSE341 Contacts project. Protected POST, PUT, and DELETE routes require a valid Google OAuth browser session.",
+    "version": "2.0.0"
   },
   "host": "cse341-contacts-hpi3.onrender.com",
   "basePath": "/",
+  "tags": [
+    {
+      "name": "Authentication",
+      "description": "Google OAuth login, logout, callback, and session status."
+    },
+    {
+      "name": "Contacts",
+      "description": "CRUD operations for contacts."
+    },
+    {
+      "name": "Users",
+      "description": "CRUD operations for users."
+    }
+  ],
   "schemes": [
     "https"
   ],
+  "securityDefinitions": {
+    "googleOAuth": {
+      "type": "oauth2",
+      "flow": "accessCode",
+      "authorizationUrl": "https://accounts.google.com/o/oauth2/v2/auth",
+      "tokenUrl": "https://oauth2.googleapis.com/token",
+      "scopes": {
+        "profile": "Read the authenticated user's basic profile.",
+        "email": "Read the authenticated user's email address."
+      }
+    }
+  },
   "paths": {
     "/": {
       "get": {
@@ -33,7 +59,11 @@
     },
     "/auth/google": {
       "get": {
-        "description": "",
+        "tags": [
+          "Authentication"
+        ],
+        "summary": "Log in with Google",
+        "description": "Redirects the user to Google OAuth for authentication.",
         "parameters": [
           {
             "name": "origin",
@@ -44,13 +74,20 @@
         "responses": {
           "204": {
             "description": "No Content"
+          },
+          "302": {
+            "description": "Redirect to Google authentication."
           }
         }
       }
     },
     "/auth/google/callback": {
       "get": {
-        "description": "",
+        "tags": [
+          "Authentication"
+        ],
+        "summary": "Google OAuth callback",
+        "description": "Handles the callback from Google after authentication.",
         "parameters": [
           {
             "name": "origin",
@@ -61,13 +98,23 @@
         "responses": {
           "204": {
             "description": "No Content"
+          },
+          "302": {
+            "description": "Authentication succeeded and the user is redirected."
+          },
+          "401": {
+            "description": "Authentication failed."
           }
         }
       }
     },
     "/auth/status": {
       "get": {
-        "description": "",
+        "tags": [
+          "Authentication"
+        ],
+        "summary": "Get authentication status",
+        "description": "Returns whether the current browser session is authenticated.",
         "parameters": [
           {
             "name": "origin",
@@ -77,7 +124,7 @@
         ],
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "Authentication status returned successfully."
           },
           "204": {
             "description": "No Content"
@@ -87,7 +134,11 @@
     },
     "/auth/logout": {
       "get": {
-        "description": "",
+        "tags": [
+          "Authentication"
+        ],
+        "summary": "Log out",
+        "description": "Ends the authenticated session and redirects to the home page.",
         "parameters": [
           {
             "name": "origin",
@@ -98,13 +149,23 @@
         "responses": {
           "204": {
             "description": "No Content"
+          },
+          "302": {
+            "description": "Session ended and user redirected."
+          },
+          "500": {
+            "description": "Logout error."
           }
         }
       }
     },
     "/auth/login-failed": {
       "get": {
-        "description": "",
+        "tags": [
+          "Authentication"
+        ],
+        "summary": "Authentication failure",
+        "description": "Returns an error when Google authentication fails.",
         "parameters": [
           {
             "name": "origin",
@@ -117,14 +178,18 @@
             "description": "No Content"
           },
           "401": {
-            "description": "Unauthorized"
+            "description": "Authentication failed."
           }
         }
       }
     },
     "/contacts/": {
       "get": {
-        "description": "",
+        "tags": [
+          "Contacts"
+        ],
+        "summary": "Get all contacts",
+        "description": "Returns every contact stored in MongoDB.",
         "parameters": [
           {
             "name": "origin",
@@ -134,18 +199,22 @@
         ],
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "Contacts retrieved successfully."
           },
           "204": {
             "description": "No Content"
           },
           "500": {
-            "description": "Internal Server Error"
+            "description": "Internal server error."
           }
         }
       },
       "post": {
-        "description": "",
+        "tags": [
+          "Contacts"
+        ],
+        "summary": "Create a contact",
+        "description": "Creates a contact. Google OAuth authentication is required.",
         "parameters": [
           {
             "name": "origin",
@@ -155,56 +224,83 @@
           {
             "name": "body",
             "in": "body",
+            "description": "Contact data",
+            "required": true,
             "schema": {
               "type": "object",
               "properties": {
                 "firstName": {
-                  "example": "any"
+                  "type": "string",
+                  "example": "Carlos"
                 },
                 "lastName": {
-                  "example": "any"
+                  "type": "string",
+                  "example": "Rodriguez"
                 },
                 "email": {
-                  "example": "any"
+                  "type": "string",
+                  "example": "carlos.rodriguez@example.com"
                 },
                 "favoriteColor": {
-                  "example": "any"
+                  "type": "string",
+                  "example": "Blue"
                 },
                 "birthday": {
-                  "example": "any"
+                  "type": "string",
+                  "example": "1990-06-15"
                 }
-              }
+              },
+              "required": [
+                "firstName",
+                "lastName",
+                "email",
+                "favoriteColor",
+                "birthday"
+              ]
             }
           }
         ],
         "responses": {
           "201": {
-            "description": "Created"
+            "description": "Contact created successfully."
           },
           "204": {
             "description": "No Content"
           },
           "400": {
-            "description": "Bad Request"
+            "description": "Validation failed."
           },
           "401": {
-            "description": "Unauthorized"
+            "description": "Authentication required."
           },
           "500": {
-            "description": "Internal Server Error"
+            "description": "Internal server error."
           }
-        }
+        },
+        "security": [
+          {
+            "googleOAuth": [
+              "profile",
+              "email"
+            ]
+          }
+        ]
       }
     },
     "/contacts/{id}": {
       "get": {
-        "description": "",
+        "tags": [
+          "Contacts"
+        ],
+        "summary": "Get one contact",
+        "description": "Returns one contact using its MongoDB ObjectId.",
         "parameters": [
           {
             "name": "id",
             "in": "path",
             "required": true,
-            "type": "string"
+            "type": "string",
+            "description": "Contact ID"
           },
           {
             "name": "origin",
@@ -214,30 +310,35 @@
         ],
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "Contact retrieved successfully."
           },
           "204": {
             "description": "No Content"
           },
           "400": {
-            "description": "Bad Request"
+            "description": "Invalid contact ID."
           },
           "404": {
-            "description": "Not Found"
+            "description": "Contact not found."
           },
           "500": {
-            "description": "Internal Server Error"
+            "description": "Internal server error."
           }
         }
       },
       "put": {
-        "description": "",
+        "tags": [
+          "Contacts"
+        ],
+        "summary": "Update a contact",
+        "description": "Updates a contact. Google OAuth authentication is required.",
         "parameters": [
           {
             "name": "id",
             "in": "path",
             "required": true,
-            "type": "string"
+            "type": "string",
+            "description": "Contact ID"
           },
           {
             "name": "origin",
@@ -247,54 +348,81 @@
           {
             "name": "body",
             "in": "body",
+            "description": "Updated contact data",
+            "required": true,
             "schema": {
               "type": "object",
               "properties": {
                 "firstName": {
-                  "example": "any"
+                  "type": "string",
+                  "example": "Carlos"
                 },
                 "lastName": {
-                  "example": "any"
+                  "type": "string",
+                  "example": "Rodriguez"
                 },
                 "email": {
-                  "example": "any"
+                  "type": "string",
+                  "example": "carlos.updated@example.com"
                 },
                 "favoriteColor": {
-                  "example": "any"
+                  "type": "string",
+                  "example": "Orange"
                 },
                 "birthday": {
-                  "example": "any"
+                  "type": "string",
+                  "example": "1990-06-15"
                 }
-              }
+              },
+              "required": [
+                "firstName",
+                "lastName",
+                "email",
+                "favoriteColor",
+                "birthday"
+              ]
             }
           }
         ],
         "responses": {
           "204": {
-            "description": "No Content"
+            "description": "Contact updated successfully."
           },
           "400": {
-            "description": "Bad Request"
+            "description": "Invalid contact ID or validation failed."
           },
           "401": {
-            "description": "Unauthorized"
+            "description": "Authentication required."
           },
           "404": {
-            "description": "Not Found"
+            "description": "Contact not found."
           },
           "500": {
-            "description": "Internal Server Error"
+            "description": "Internal server error."
           }
-        }
+        },
+        "security": [
+          {
+            "googleOAuth": [
+              "profile",
+              "email"
+            ]
+          }
+        ]
       },
       "delete": {
-        "description": "",
+        "tags": [
+          "Contacts"
+        ],
+        "summary": "Delete a contact",
+        "description": "Deletes a contact. Google OAuth authentication is required.",
         "parameters": [
           {
             "name": "id",
             "in": "path",
             "required": true,
-            "type": "string"
+            "type": "string",
+            "description": "Contact ID"
           },
           {
             "name": "origin",
@@ -304,29 +432,41 @@
         ],
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "Contact deleted successfully."
           },
           "204": {
             "description": "No Content"
           },
           "400": {
-            "description": "Bad Request"
+            "description": "Invalid contact ID."
           },
           "401": {
-            "description": "Unauthorized"
+            "description": "Authentication required."
           },
           "404": {
-            "description": "Not Found"
+            "description": "Contact not found."
           },
           "500": {
-            "description": "Internal Server Error"
+            "description": "Internal server error."
           }
-        }
+        },
+        "security": [
+          {
+            "googleOAuth": [
+              "profile",
+              "email"
+            ]
+          }
+        ]
       }
     },
     "/users/": {
       "get": {
-        "description": "",
+        "tags": [
+          "Users"
+        ],
+        "summary": "Get all users",
+        "description": "Returns every user stored in MongoDB.",
         "parameters": [
           {
             "name": "origin",
@@ -336,18 +476,22 @@
         ],
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "Users retrieved successfully."
           },
           "204": {
             "description": "No Content"
           },
           "500": {
-            "description": "Internal Server Error"
+            "description": "Internal server error."
           }
         }
       },
       "post": {
-        "description": "",
+        "tags": [
+          "Users"
+        ],
+        "summary": "Create a user",
+        "description": "Creates a user. Google OAuth authentication is required.",
         "parameters": [
           {
             "name": "origin",
@@ -357,68 +501,97 @@
           {
             "name": "body",
             "in": "body",
+            "description": "User data",
+            "required": true,
             "schema": {
               "type": "object",
               "properties": {
                 "googleId": {
-                  "example": "any"
+                  "type": "string",
+                  "example": "test-user-001"
                 },
                 "displayName": {
-                  "example": "any"
+                  "type": "string",
+                  "example": "Test User"
                 },
                 "firstName": {
-                  "example": "any"
+                  "type": "string",
+                  "example": "Test"
                 },
                 "lastName": {
-                  "example": "any"
+                  "type": "string",
+                  "example": "User"
                 },
                 "email": {
-                  "example": "any"
+                  "type": "string",
+                  "example": "test.user001@example.com"
                 },
                 "profilePhoto": {
-                  "example": "any"
+                  "type": "string",
+                  "example": ""
                 },
                 "provider": {
-                  "example": "any"
+                  "type": "string",
+                  "example": "google"
                 },
                 "role": {
-                  "example": "any"
+                  "type": "string",
+                  "example": "user"
                 },
                 "lastLogin": {
-                  "example": "any"
+                  "type": "string",
+                  "example": "2026-07-26T17:30:00.000Z"
                 }
-              }
+              },
+              "required": [
+                "googleId",
+                "displayName",
+                "email"
+              ]
             }
           }
         ],
         "responses": {
           "201": {
-            "description": "Created"
+            "description": "User created successfully."
           },
           "204": {
             "description": "No Content"
           },
           "400": {
-            "description": "Bad Request"
+            "description": "Validation failed or duplicate Google ID."
           },
           "401": {
-            "description": "Unauthorized"
+            "description": "Authentication required."
           },
           "500": {
-            "description": "Internal Server Error"
+            "description": "Internal server error."
           }
-        }
+        },
+        "security": [
+          {
+            "googleOAuth": [
+              "profile",
+              "email"
+            ]
+          }
+        ]
       }
     },
     "/users/{id}": {
       "get": {
-        "description": "",
+        "tags": [
+          "Users"
+        ],
+        "summary": "Get one user",
+        "description": "Returns one user using its MongoDB ObjectId.",
         "parameters": [
           {
             "name": "id",
             "in": "path",
             "required": true,
-            "type": "string"
+            "type": "string",
+            "description": "User ID"
           },
           {
             "name": "origin",
@@ -428,30 +601,35 @@
         ],
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "User retrieved successfully."
           },
           "204": {
             "description": "No Content"
           },
           "400": {
-            "description": "Bad Request"
+            "description": "Invalid user ID."
           },
           "404": {
-            "description": "Not Found"
+            "description": "User not found."
           },
           "500": {
-            "description": "Internal Server Error"
+            "description": "Internal server error."
           }
         }
       },
       "put": {
-        "description": "",
+        "tags": [
+          "Users"
+        ],
+        "summary": "Update a user",
+        "description": "Updates a user. Google OAuth authentication is required.",
         "parameters": [
           {
             "name": "id",
             "in": "path",
             "required": true,
-            "type": "string"
+            "type": "string",
+            "description": "User ID"
           },
           {
             "name": "origin",
@@ -461,66 +639,95 @@
           {
             "name": "body",
             "in": "body",
+            "description": "Updated user data",
+            "required": true,
             "schema": {
               "type": "object",
               "properties": {
                 "googleId": {
-                  "example": "any"
+                  "type": "string",
+                  "example": "test-user-001"
                 },
                 "displayName": {
-                  "example": "any"
+                  "type": "string",
+                  "example": "Test User Updated"
                 },
                 "firstName": {
-                  "example": "any"
+                  "type": "string",
+                  "example": "Test"
                 },
                 "lastName": {
-                  "example": "any"
+                  "type": "string",
+                  "example": "User"
                 },
                 "email": {
-                  "example": "any"
+                  "type": "string",
+                  "example": "test.user001@example.com"
                 },
                 "profilePhoto": {
-                  "example": "any"
+                  "type": "string",
+                  "example": ""
                 },
                 "provider": {
-                  "example": "any"
+                  "type": "string",
+                  "example": "google"
                 },
                 "role": {
-                  "example": "any"
+                  "type": "string",
+                  "example": "admin"
                 },
                 "lastLogin": {
-                  "example": "any"
+                  "type": "string",
+                  "example": "2026-07-26T17:30:00.000Z"
                 }
-              }
+              },
+              "required": [
+                "googleId",
+                "displayName",
+                "email"
+              ]
             }
           }
         ],
         "responses": {
           "204": {
-            "description": "No Content"
+            "description": "User updated successfully."
           },
           "400": {
-            "description": "Bad Request"
+            "description": "Invalid user ID, validation failed, or duplicate Google ID."
           },
           "401": {
-            "description": "Unauthorized"
+            "description": "Authentication required."
           },
           "404": {
-            "description": "Not Found"
+            "description": "User not found."
           },
           "500": {
-            "description": "Internal Server Error"
+            "description": "Internal server error."
           }
-        }
+        },
+        "security": [
+          {
+            "googleOAuth": [
+              "profile",
+              "email"
+            ]
+          }
+        ]
       },
       "delete": {
-        "description": "",
+        "tags": [
+          "Users"
+        ],
+        "summary": "Delete a user",
+        "description": "Deletes a user. Google OAuth authentication is required.",
         "parameters": [
           {
             "name": "id",
             "in": "path",
             "required": true,
-            "type": "string"
+            "type": "string",
+            "description": "User ID"
           },
           {
             "name": "origin",
@@ -530,24 +737,32 @@
         ],
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "User deleted successfully."
           },
           "204": {
             "description": "No Content"
           },
           "400": {
-            "description": "Bad Request"
+            "description": "Invalid user ID."
           },
           "401": {
-            "description": "Unauthorized"
+            "description": "Authentication required."
           },
           "404": {
-            "description": "Not Found"
+            "description": "User not found."
           },
           "500": {
-            "description": "Internal Server Error"
+            "description": "Internal server error."
           }
-        }
+        },
+        "security": [
+          {
+            "googleOAuth": [
+              "profile",
+              "email"
+            ]
+          }
+        ]
       }
     }
   }
