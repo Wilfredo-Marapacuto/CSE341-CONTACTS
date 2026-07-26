@@ -4,10 +4,11 @@ const doc = {
   info: {
     title: "CSE341 Contacts API",
     description: "API documentation for the Contacts project",
-    version: "1.0.0"
+    version: "1.0.0",
   },
-  host: "cse341-contacts-hpi3.onrender.com",
-  schemes: ["https"]
+  host: "localhost:8080",
+  basePath: "/",
+  schemes: ["http"],
 };
 
 const outputFile = "./swagger.json";
