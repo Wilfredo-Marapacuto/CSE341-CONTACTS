@@ -6,9 +6,9 @@ const doc = {
     description: "API documentation for the Contacts project",
     version: "1.0.0",
   },
-  host: "localhost:8080",
+  host: "cse341-contacts-hpi3.onrender.com",
   basePath: "/",
-  schemes: ["http"],
+  schemes: ["https"],
 };
 
 const outputFile = "./swagger.json";
